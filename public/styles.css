@@ -1,15 +1,52 @@
 #editor {
-    width: 800px;
+    width: 1920px;
     height: 600px;
     border: 1px solid #000000;
     position: relative;
-    background-color:#d9beab
+    background-color:#f0f0f0;
 }
+
+.vcolumn {
+    width: 50px;
+    height: 100px;
+    background-color: #d9beab;
+    position: absolute;
+    cursor: move;
+}
+.vcolumn:hover {
+    opacity: 0.8;
+}
+
+.hcolumn {
+    width: 100px;
+    height: 50px;
+    background-color: #d9beab;
+    position: absolute;
+    cursor: move;
+}
+
+    .hcolumn:hover {
+        opacity: 0.8;
+    }
+
+.roof {
+    width: 0;
+    height: 0;    
+    border-left: 50px solid transparent;
+    border-right: 50px solid transparent;
+    border-bottom: 50px solid #881cdc;
+    position: absolute;
+    cursor: move;
+}
+
+    .roof:hover {
+        opacity: 0.8;
+    }
 
 .block {
     width: 50px;
     height: 50px;
-    background-color:#ff0000;
+    background-color: #ff0000;
     position: absolute;
     cursor: move;
 }
@@ -17,3 +54,40 @@
     .block:hover {
         opacity: 0.8;
     }
+
+.floor {
+    width: calc(100% - 20px);
+    height: 50px;
+    background-color: #4a0808;
+    position: absolute;
+    cursor: move;
+}
+
+    .floor:hover {
+        opacity: 0.8;
+    }
+
+.pig {
+    width: 50px;
+    height: 50px;
+    border-radius: 25px;
+    background-color: #14dd68;
+    position: absolute;
+    cursor: move;
+}
+
+    .pig:hover {
+        opacity: 0.8;
+    }
+
+.catapult {
+    width: 10px;
+    height: 80px;    
+    background-color: #000000;
+    position: absolute;
+    cursor: move;
+}
+
+    .pig:hover {
+        opacity: 0.8;
+    } 

@@ -16,11 +16,12 @@ let levels = {};
 
 app.get("/level/:id", (req, res) => {
     const levelId = req.params.id;
+    res.set("Content-type", "application/json");
     const filePath = path.join(__dirname, "levels", `${levelId}.json`);
 
     fs.readFile(filePath, "utf-8", (err, data) => {
         if (err) {
-            console.error("You are screwed! No redemption", err);
+            console.error("Error saving level data: ", err);
             return res.status(404).send("Level not found");
         }
         res.send(data);
@@ -34,7 +35,7 @@ app.post("/level/:id", (req, res) => {
 
     fs.writeFile(filePath, JSON.stringify(levelData), (err) => {
         if (err) {
-            console.error("Error saving level data", err);
+            console.error("Error saving level data: ", err);
             return res.status(500).send("Server error");
         }
         res.send("Level saved succesfully")
