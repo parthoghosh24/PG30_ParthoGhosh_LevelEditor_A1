@@ -6,6 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let roofCounter = 0;
     let floorCounter = 0;
 
+    // Add any level element here
+    const levelElements = ["block", "hcolumn", "vcolumn", "roof", "pig", "floor", "catapult"];
+
     const editor = document.getElementById('editor');
     const levelIdInput = document.getElementById('level-id');
     const loadLevelIdInput = document.getElementById('load-level-id');
@@ -58,121 +61,53 @@ document.addEventListener("DOMContentLoaded", () => {
         const shape = document.createElement("div");
         shape.className = shapeName;
         shape.id = id;
-        shape.style.top = px(x);
-        shape.style.left = px(y);
+        shape.style.top = px(y);
+        shape.style.left = px(x);
         editor.appendChild(shape);
         return shape;
-    }    
+    }
 
-    document.getElementById("add-block").addEventListener("click", () => {
-        const blockId = `block-${blockCounter++}`;
-        const block = createShape(blockId, "10px", "10px", "block");
-        makeDraggable(block, editor, (event) => { });
-        block.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
+    function getLevelId(element) {
+        // Modify this switch for any new level element
+        switch (element) {
+            case "block":
+                return `${element}-${blockCounter++}`;                
 
-        block.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this block?")) {
-                block.remove();
-            }
-        });
-    });
+            case "hcolumn":
+                return `${element}-${horizontalColumnCounter}`;                
 
-    document.getElementById("add-hcolumn").addEventListener("click", () => {
-        const hColumnId = `hColumn-${horizontalColumnCounter++}`;
-        const hColumn = createShape(hColumnId, "10px", "10px", "hcolumn");
-        makeDraggable(hColumn, editor, (event) => { });
-        hColumn.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
+            case "vcolumn":
+                return `${element}-${verticalColumnCounter}`;                
 
-        hColumn.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this Horziontal Column?")) {
-                hColumn.remove();
-            }
-        });
-    });
+            case "roof":
+                return `${element}-${roofCounter}`;
 
-    document.getElementById("add-vcolumn").addEventListener("click", () => {
-        const vColumnId = `hColumn-${verticalColumnCounter++}`;
-        const vColumn = createShape(vColumnId, "10px", "10px", "vcolumn");
-        makeDraggable(vColumn, editor, (event) => { });
-        vColumn.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
+            case "pig":
+                return `${element}-${pigCounter}`;                
 
-        vColumn.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this Verical Column?")) {
-                vColumn.remove();
-            }
-        });
-    });
+            case "floor":
+                return `${element}-${floorCounter}`;                
 
-    document.getElementById("add-roof").addEventListener("click", () => {
-        const roofId = `roof-${roofCounter++}`;        
-        const roof = createShape(roofId, "10px", "10px", "roof");        
-        makeDraggable(roof, editor, (event) => { });
-        roof.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
+            case "catapult":
+                return `${element}-0`;                
+        }
+    }
 
-        roof.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this roof?")) {
-                roof.remove();
-            }
-        });
-    });
+    levelElements.forEach((element) => {
+        document.getElementById(`add-${element}`).addEventListener("click", () => {
+            let elemId = getLevelId(element);    
+            const elem = createShape(elemId, "10px", "10px", element);
+            makeDraggable(elem, editor, (event) => { });
+            elem.addEventListener("click", (event) => {
+                event.stopPropagation();
+            });
 
-    document.getElementById("add-pig").addEventListener("click", () => {
-        const pigId = `pig-${pigCounter++}`;
-        const pig = createShape(pigId, "10px", "10px", "pig");        
-        makeDraggable(pig, editor, (event) => { });
-        pig.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
-
-        pig.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this pig?")) {
-                pig.remove();
-            }
-        });
-    });
-
-    document.getElementById("add-floor").addEventListener("click", () => {
-        const floorId = `floor-${floorCounter++}`;
-        const floor = createShape(floorId, "10px", "10px", "floor");
-        makeDraggable(floor, editor, (event) => { });
-        floor.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
-
-        floor.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this floor?")) {
-                floor.remove();
-            }
-        });
-    });
-
-    document.getElementById("add-catapult").addEventListener("click", () => {
-        const catapultId = "catapult-0";
-        const catapult = createShape(catapultId, "10px", "10px", "catapult");
-        makeDraggable(catapult, editor, (event) => { });
-        catapult.addEventListener("click", (event) => {
-            event.stopPropagation();
-        });
-
-        catapult.addEventListener("contextmenu", (event) => {
-            event.preventDefault();
-            if (confirm("Delete this catapult?")) {
-                catapult.remove();
-            }
+            elem.addEventListener("contextmenu", (event) => {
+                event.preventDefault();
+                if (confirm(`Delete this ${element}?`)) {
+                    elem.remove();
+                }
+            });
         });
     });
 
@@ -328,7 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // loop through value which is an array of elements
                 value.forEach((element, index) => {
                     // append each element to editor
-                    createShape(element.id, element.y ? element.y : 0, element.x ? element.x : 0, element.type);                    
+                    createShape(element.id, element.x ? element.x : 0, element.y ? element.y : 0, element.type);                    
                 });
             }
         } catch (error) {
