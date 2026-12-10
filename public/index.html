@@ -7,8 +7,7 @@
     </head>
     <body>
         <h1>Level Editor</h1>
-        <div id="toolbox">
-            <!--A2: 💩💩💩💩💩💩💩💩-->
+        <div id="toolbox">            
             <button id="add-block">Add Block</button>
             <button id="add-hcolumn">Add Horizontal Column</button>
             <button id="add-vcolumn">Add Vertical Column</button>
@@ -19,10 +18,16 @@
         </div>
 
         <div id="editor"></div>
-        <button id="save-level">Save Level</button>
-        <input type="text" id="level-id" placeholder="Enter Level Id" />
-        <button id="load-level">Load Level</button>
-        <input type="text" id="load-level-id" placeholder="Enter Level Id to load" />
+        <div>
+            <button id="save-level">Save Level</button>
+            <input type="text" id="level-id" placeholder="Enter Level Id" />
+        </div>
+        <div>
+            <button id="load-level">Load Level</button>
+            <input type="text" id="load-level-id" placeholder="Enter Level Id to load" />
+        </div>
+        
+        
 
         <script src="editor.js"></script>
     </body>

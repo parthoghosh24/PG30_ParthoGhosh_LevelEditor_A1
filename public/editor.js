@@ -74,29 +74,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 return `${element}-${blockCounter++}`;                
 
             case "hcolumn":
-                return `${element}-${horizontalColumnCounter}`;                
+                return `${element}-${horizontalColumnCounter++}`;                
 
             case "vcolumn":
-                return `${element}-${verticalColumnCounter}`;                
+                return `${element}-${verticalColumnCounter++}`;                
 
             case "roof":
-                return `${element}-${roofCounter}`;
+                return `${element}-${roofCounter++}`;
 
             case "pig":
-                return `${element}-${pigCounter}`;                
+                return `${element}-${pigCounter++}`;                
 
             case "floor":
-                return `${element}-${floorCounter}`;                
+                return `${element}-${floorCounter++}`;                
 
-            case "catapult":
+            case "catapult": // There could be only one catapult
                 return `${element}-0`;                
         }
     }
 
-    levelElements.forEach((element) => {
-        document.getElementById(`add-${element}`).addEventListener("click", () => {
-            let elemId = getLevelId(element);    
-            const elem = createShape(elemId, "10px", "10px", element);
+    function handleDragging(element, elemId, x, y) {        
+            const elem = createShape(elemId, x, y, element);            
             makeDraggable(elem, editor, (event) => { });
             elem.addEventListener("click", (event) => {
                 event.stopPropagation();
@@ -108,8 +106,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     elem.remove();
                 }
             });
+    }
+
+    levelElements.forEach((element) => {
+        
+        document.getElementById(`add-${element}`).addEventListener("click", () => {
+            let elemId = getLevelId(element);
+            // if the catapult is already there and we are creating a catapult, then remove the old one first
+            if (elemId === 'catapult-0' && editor.contains(document.getElementById('catapult-0'))) {
+                document.getElementById('catapult-0').remove();
+            }
+
+            handleDragging(element, elemId, "10px", "10px");
         });
+        
     });
+
+    
 
     document.getElementById("save-level").addEventListener("click", async () => {
         const levelId = levelIdInput.value.trim();
@@ -119,6 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        // We are saving total 7 elements
         const levelData = {
             blocks: [],
             pigs: [],
@@ -129,90 +143,22 @@ document.addEventListener("DOMContentLoaded", () => {
             catapult: [],
         }
 
-        levelData.blocks = Array.from(document.querySelectorAll(".block"), (b) => {
-            console.log(b);
-            const { width, height } = contentSize(b);
-            return {
-                id: b.id,
-                x: b.offsetLeft,
-                y: b.offsetTop,
-                width,
-                height,
-                type: "block"
-            };
-        });
+        // Loop through levelData and populate
+        for (const [key, value] of Object.entries(levelData)) {
+            const elem = key === 'catapult' ? 'catapult' : key.slice(0, key.length-1);            
+            levelData[key] = Array.from(document.querySelectorAll(`.${elem}`), (e) => {
+                const { width, height } = contentSize(e);
+                return {
+                    id: e.id,
+                    x: e.offsetLeft,
+                    y: e.offsetTop,
+                    width,
+                    height,
+                    type: elem
+                };
+            });
 
-        levelData.pigs = Array.from(document.querySelectorAll(".pig"), (p) => {
-            const { width, height } = contentSize(p);
-            return {
-                id: p.id,
-                x: p.offsetLeft,
-                y: p.offsetTop,
-                width,
-                height,
-                type: "pig"
-            };
-        });
-
-        levelData.hcolumns = Array.from(document.querySelectorAll(".hcolumn"), (hc) => {
-            const { width, height } = contentSize(hc);
-            return {
-                id: hc.id,
-                x: hc.offsetLeft,
-                y: hc.offsetTop,
-                width,
-                height,
-                type: "hcolumn"
-            };
-        });
-
-        levelData.vcolumns = Array.from(document.querySelectorAll(".vcolumn"), (vc) => {
-            const { width, height } = contentSize(vc);
-            return {
-                id: vc.id,
-                x: vc.offsetLeft,
-                y: vc.offsetTop,
-                width,
-                height,
-                type: "vcolumn"
-            };
-        });
-
-        levelData.floors = Array.from(document.querySelectorAll(".floor"), (f) => {
-            const { width, height } = contentSize(f);
-            return {
-                id: f.id,
-                x: f.offsetLeft,
-                y: f.offsetTop,
-                width,
-                height,
-                type: "floor"
-            };
-        });
-
-        levelData.roofs = Array.from(document.querySelectorAll(".roof"), (r) => {
-            const { width, height } = contentSize(r);
-            return {
-                id: r.id,
-                x: r.offsetLeft,
-                y: r.offsetTop,
-                width,
-                height,
-                type: "roof"
-            };
-        });
-
-        levelData.catapult = Array.from(document.querySelectorAll(".catapult"), (cat) => {
-            const { width, height } = contentSize(cat);
-            return {
-                id: cat.id,
-                x: cat.offsetLeft,
-                y: cat.offsetTop,
-                width,
-                height,
-                type: "catapult"
-            };
-        });
+        }        
 
         if (levelData.length === 0) {
             alert("The level is empty. C'mon hooman...");
@@ -255,15 +201,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert("Error loading level: " + body);
             }
 
+            // Remove all elements from editor
             editor.replaceChildren();
 
             const body = await res.json();
                         
             for (const [key, value] of Object.entries(body)) {
                 // loop through value which is an array of elements
-                value.forEach((element, index) => {
-                    // append each element to editor
-                    createShape(element.id, element.x ? element.x : 0, element.y ? element.y : 0, element.type);                    
+                value.forEach((element, index) => {                    
+                    
+                    // if the catapult is already there and we are creating a catapult, then remove the old one first
+                    if (element.id === 'catapult-0' && editor.contains(document.getElementById('catapult-0'))) {
+                        document.getElementById('catapult-0').remove();
+                    }
+
+                    // Ensure the loaded elements are draggable
+                        handleDragging(element.type, element.id, element.x ? `${element.x}px` : "0px", element.y ? `${element.y}px` : "0px");                    
                 });
             }
         } catch (error) {
